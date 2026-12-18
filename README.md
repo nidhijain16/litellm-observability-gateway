@@ -5,7 +5,7 @@
 [![Reliability](https://img.shields.io/badge/High%20Availability-Dynamic%20Failover-blue.svg)]()
 [![FinOps](https://img.shields.io/badge/FinOps-Token%20Budgeting%20%26%20Cost%20Guardrails-purple.svg)]()
 
-Production-grade AI Gateway and LLM routing service engineered to eliminate model vendor lock-in, guarantee 99.99% availability through automated multi-provider failover (OpenAI $\leftrightarrow$ Anthropic), enforce client-side token budgets, and stream distributed OpenTelemetry/Langfuse telemetry events for financial-grade audit compliance.
+AI Gateway and LLM routing reference implementation designed to reduce model vendor lock-in, improve availability through automated multi-provider failover (OpenAI $\leftrightarrow$ Anthropic), enforce client-side token budgets, and emit distributed OpenTelemetry/Langfuse telemetry events that support auditability.
 
 ---
 
@@ -15,7 +15,7 @@ Directly calling `openai.OpenAI()` or `anthropic.Anthropic()` in production micr
 
 1. **Vendor Lock-in & Outage Vulnerability:** If OpenAI experiences a 503 outage or rate limit (HTTP 429), your trading assistant or compliance pipeline crashes unless you have automated fallback to Anthropic Claude or AWS Bedrock.
 2. **FinOps Risk (Runaway Costs):** Without centralized token budgeting, a single looping agent or malicious user can burn thousands of dollars in API credits in minutes.
-3. **Regulatory Audit Compliance (BaFin):** Financial institutions must log every prompt, completion, token count, model version, and latency metric for auditability and compliance.
+3. **Auditability in Regulated Settings:** Financial institutions typically need to log prompts, completions, token counts, model versions, and latency metrics. This project demonstrates the telemetry pattern such audit trails require, rather than claiming regulatory compliance itself.
 
 ---
 
@@ -48,11 +48,11 @@ flowchart TD
 
 | Capability | Technical Implementation | Enterprise Benefit |
 | :--- | :--- | :--- |
-| **Multi-Provider Failover** | Automatic cascading from `gpt-4o-mini` to `claude-3-5-haiku` | Guarantees business continuity during provider outages (HTTP 503/429) |
+| **Multi-Provider Failover** | Automatic cascading from `gpt-4o-mini` to `claude-3-5-haiku` | Helps maintain continuity during provider outages (HTTP 503/429) |
 | **FinOps Token Guardrails** | Pre-call budget threshold checks per user/tenant ID | Prevents runaway API bills and recursive agent loops from draining capital |
 | **Strict SLA Timeouts** | Non-blocking asynchronous I/O with granular 3.0-second timeouts | Prevents cascading connection pool exhaustion and sluggish user interfaces |
 | **Zero Vendor Lock-in** | Standardized OpenAI-compatible schema across 100+ LLMs | Swap models via YAML configuration without altering downstream microservices |
-| **Full-Stack Observability** | Distributed trace metadata matching Langfuse / OpenTelemetry specs | Auditability of prompts, completions, token usage, and costs for regulatory compliance |
+| **Full-Stack Observability** | Distributed trace metadata matching Langfuse / OpenTelemetry specs | Auditability of prompts, completions, token usage, and costs to support audit review |
 
 ---
 
@@ -149,9 +149,7 @@ payload = router.execute_with_litellm(
 
 ```
 .
-├── litellm_router.py          # Production router implementation with fallback and budgeting
+├── litellm_router.py          # Router implementation with fallback and budgeting
 ├── observability_demo.py      # Standalone test runner and scenario simulation
-├── requirements.txt           # Python library dependencies (litellm, langfuse, pydantic)
-├── push_to_github.ps1         # Automated repository push helper
-└── INTERVIEW_STUDY_GUIDE.md   # (Local Study) In-depth AI Platform interview scenarios
+└── requirements.txt           # Python library dependencies (litellm, langfuse, pydantic)
 ```
